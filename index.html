@@ -1,1 +1,108 @@
 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CUAP2ATP RIDE | Student Shuttle</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Arial,sans-serif;background:#f7faf8;color:#183329}
+header{background:#fff;padding:18px 7%;display:flex;justify-content:space-between;align-items:center;box-shadow:0 2px 12px #00000010}
+.logo{font-size:22px;font-weight:800;color:#137447}
+.logo span{color:#f0a52b}
+nav a{margin-left:22px;text-decoration:none;color:#244437;font-weight:600}
+.hero{padding:75px 8%;background:linear-gradient(120deg,#0d5135,#168454);color:white}
+.hero h1{font-size:clamp(35px,5vw,58px);max-width:700px;line-height:1.12}
+.hero p{font-size:18px;margin:20px 0;line-height:1.6}
+.btn{display:inline-block;background:#f5b544;color:#173d2c;padding:14px 25px;border-radius:8px;text-decoration:none;font-weight:800;border:0;cursor:pointer}
+section{padding:55px 8%}
+.heading{text-align:center;font-size:30px;margin-bottom:30px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:20px}
+.card{background:white;padding:25px;border-radius:14px;box-shadow:0 4px 18px #0000000b}
+.card h3{color:#137447;margin-bottom:12px}
+.card p{line-height:1.6;color:#52645b}
+.route{background:#e9f4ed}
+.booking{max-width:650px;margin:auto;background:white;padding:28px;border-radius:15px;box-shadow:0 4px 20px #00000010}
+label{display:block;margin:15px 0 7px;font-weight:bold}
+input,select{width:100%;padding:13px;border:1px solid #ccd8d0;border-radius:7px;font-size:16px}
+.booking button{width:100%;margin-top:22px}
+.note{font-size:13px;color:#64766b;margin-top:14px;line-height:1.5}
+footer{background:#123d2c;color:white;text-align:center;padding:28px;line-height:1.8}
+@media(max-width:600px){nav a{margin-left:9px;font-size:12px}.hero{padding:55px 7%}}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">CUAP2ATP <span>RIDE</span></div>
+  <nav>
+    <a href="#home">Home</a>
+    <a href="#route">Route</a>
+    <a href="#booking">Booking</a>
+  </nav>
+</header>
+
+<div class="hero" id="home">
+  <h1>Your Daily Ride Between CUAP & Anantapur</h1>
+  <p>A simple student-focused shuttle concept for convenient travel between the university and Anantapur.</p>
+  <a class="btn" href="#booking">Explore Booking</a>
+</div>
+
+<section>
+  <h2 class="heading">Why CUAP2ATP RIDE?</h2>
+  <div class="cards">
+    <div class="card"><h3>Student Focused</h3><p>A shuttle concept designed around CUAP students' daily travel needs.</p></div>
+    <div class="card"><h3>Simple Booking</h3><p>A planned online booking experience with seat selection and confirmation.</p></div>
+    <div class="card"><h3>Convenient Timings</h3><p>Proposed afternoon and evening travel between CUAP and Anantapur.</p></div>
+  </div>
+</section>
+
+<section class="route" id="route">
+  <h2 class="heading">Route & Schedule</h2>
+  <div class="cards">
+    <div class="card"><h3>CUAP → Anantapur</h3><p>Proposed departure: 4:00 PM</p></div>
+    <div class="card"><h3>Anantapur → CUAP</h3><p>Proposed departure: 7:30 PM</p></div>
+    <div class="card"><h3>Approx. Distance</h3><p>17 km one way (proposed route).</p></div>
+  </div>
+</section>
+
+<section id="booking">
+  <h2 class="heading">Plan Your Journey</h2>
+  <div class="booking">
+    <form id="bookingForm">
+      <label>Your Name</label>
+      <input type="text" placeholder="Enter your name" required>
+      <label>University ID</label>
+      <input type="text" placeholder="Enter your university ID" required>
+      <label>Mobile Number</label>
+      <input type="tel" placeholder="Enter your mobile number" required>
+      <label>Journey</label>
+      <select required>
+        <option value="">Select journey</option>
+        <option>CUAP to Anantapur</option>
+        <option>Anantapur to CUAP</option>
+        <option>Round Trip</option>
+      </select>
+      <label>Travel Date</label>
+      <input type="date" required>
+      <button class="btn" type="submit">Booking Coming Soon</button>
+      <p class="note">This is currently a website preview. Online payments, live seat availability and confirmed bookings are not active yet. No booking or payment will be collected here.</p>
+    </form>
+  </div>
+</section>
+
+<footer>
+  <h3>CUAP2ATP RIDE</h3>
+  <p>Student Shuttle Booking Platform</p>
+  <p>Independent student project prototype · Not an official university service.</p>
+</footer>
+
+<script>
+document.getElementById("bookingForm").addEventListener("submit",function(e){
+  e.preventDefault();
+  alert("Thank you! Online booking will be available after the platform is launched.");
+});
+</script>
+</body>
+</html>
+
