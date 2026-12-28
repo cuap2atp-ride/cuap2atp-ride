@@ -150,6 +150,32 @@ document.getElementById("bookingForm").addEventListener("submit",function(e){
     </button>
   </div>
 </section>
+<!-- STUDENT LOGIN -->
+<section id="student-account" style="background:#e9f4ed;">
+  <h2 class="heading">Student Login</h2>
+
+  <div class="booking">
+    <label>Registered Mobile Number</label>
+    <input type="tel" id="loginPhone" placeholder="Enter mobile number">
+
+    <label>Password</label>
+    <input type="password" id="loginPassword" placeholder="Enter password">
+
+    <button class="btn" type="button"
+      onclick="alert('Login system will be connected soon!')">
+      Student Login
+    </button>
+
+    <p style="text-align:center;margin-top:20px;">
+      Don't have an account?
+    </p>
+
+    <button class="btn" type="button"
+      onclick="document.getElementById('student-login').scrollIntoView({behavior:'smooth'})">
+      Create New Account
+    </button>
+  </div>
+</section>
 </body>
 </html>
 
