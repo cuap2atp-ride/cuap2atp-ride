@@ -124,7 +124,32 @@ document.getElementById("bookingForm").addEventListener("submit",function(e){
 
   console.log("CUAP2ATP RIDE Firebase Connected!");
 </script>
+<!-- STUDENT LOGIN / REGISTRATION -->
+<section id="student-login" style="padding:40px 20px; text-align:center; background:#f4f8f4;">
+  <h2>Student Account</h2>
+  <p>Only CUAP students can register and book rides.</p>
 
+  <div style="max-width:400px; margin:auto; background:white; padding:25px; border-radius:12px;">
+    <input type="text" id="studentName" placeholder="Full Name" required
+      style="width:90%; padding:12px; margin:8px;"><br>
+
+    <input type="text" id="studentId" placeholder="CUAP Registration Number" required
+      style="width:90%; padding:12px; margin:8px;"><br>
+
+    <input type="tel" id="studentPhone" placeholder="Mobile Number (+91)" required
+      style="width:90%; padding:12px; margin:8px;"><br>
+
+    <label style="display:block; margin:12px;">
+      <input type="checkbox" id="studentConfirm">
+      I confirm that I am a currently enrolled CUAP student.
+    </label>
+
+    <button type="button" onclick="alert('Registration system will be connected next!')"
+      style="padding:12px 25px; background:#176b3a; color:white; border:0; border-radius:6px;">
+      Register
+    </button>
+  </div>
+</section>
 </body>
 </html>
 
