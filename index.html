@@ -125,58 +125,88 @@ document.getElementById("bookingForm").addEventListener("submit",function(e){
 
   console.log("CUAP2ATP RIDE Firebase Connected!");
 </script>
-<!-- STUDENT LOGIN / REGISTRATION -->
-<section id="student-login" style="padding:40px 20px; text-align:center; background:#f4f8f4;">
-  <h2>Student Account</h2>
-  <p>Only CUAP students can register and book rides.</p>
 
-  <div style="max-width:400px; margin:auto; background:white; padding:25px; border-radius:12px;">
-    <input type="text" id="studentName" placeholder="Full Name" required
-      style="width:90%; padding:12px; margin:8px;"><br>
-
-    <input type="text" id="studentId" placeholder="CUAP Registration Number" required
-      style="width:90%; padding:12px; margin:8px;"><br>
-
-    <input type="tel" id="studentPhone" placeholder="Mobile Number (+91)" required
-      style="width:90%; padding:12px; margin:8px;"><br>
-
-    <label style="display:block; margin:12px;">
-      <input type="checkbox" id="studentConfirm">
-      I confirm that I am a currently enrolled CUAP student.
-    </label>
-
-    <button type="button" onclick="alert('Registration system will be connected next!')"
-      style="padding:12px 25px; background:#176b3a; color:white; border:0; border-radius:6px;">
-      Register
-    </button>
-  </div>
-</section>
-<!-- STUDENT LOGIN -->
-<section id="student-account" style="background:#e9f4ed;">
-  <h2 class="heading">Student Login</h2>
+<!-- STUDENT PORTAL -->
+<section id="student-account" style="background:#e9f4ed; padding:50px 20px;">
+  <h2 class="heading">Student Portal</h2>
 
   <div class="booking">
-    <label>Registered Mobile Number</label>
-    <input type="tel" id="loginPhone" placeholder="Enter mobile number">
+    <div style="display:flex; gap:10px; margin-bottom:25px;">
+      <button class="btn" id="loginTab" type="button"
+        onclick="showPortalTab('login')" style="flex:1;">
+        Student Login
+      </button>
 
-    <label>Password</label>
-    <input type="password" id="loginPassword" placeholder="Enter password">
+      <button class="btn" id="registerTab" type="button"
+        onclick="showPortalTab('register')" style="flex:1;">
+        Create Account
+      </button>
+    </div>
 
-    <button class="btn" type="button"
-      onclick="alert('Login system will be connected soon!')">
-      Student Login
-    </button>
+    <!-- LOGIN FORM -->
+    <div id="loginPanel">
+      <h3>Welcome Back!</h3>
 
-    <p style="text-align:center;margin-top:20px;">
-      Don't have an account?
-    </p>
+      <label>Registered Mobile Number</label>
+      <input type="tel" placeholder="Enter mobile number (+91)">
 
-    <button class="btn" type="button"
-      onclick="document.getElementById('student-login').scrollIntoView({behavior:'smooth'})">
-      Create New Account
-    </button>
+      <label>Password</label>
+      <input type="password" placeholder="Enter password">
+
+      <button class="btn" type="button" style="width:100%;"
+        onclick="alert('Login system will be connected soon!')">
+        Login
+      </button>
+
+      <p style="text-align:center;margin-top:18px;">
+        <a href="#" onclick="alert('OTP recovery will be connected soon!');return false;">
+          Forgot Password?
+        </a>
+      </p>
+    </div>
+
+    <!-- REGISTRATION FORM -->
+    <div id="registerPanel" style="display:none;">
+      <h3>Create Your Account</h3>
+
+      <label>Full Name</label>
+      <input type="text" placeholder="Enter your full name">
+
+      <label>CUAP Registration Number</label>
+      <input type="text" placeholder="Enter registration number">
+
+      <label>Mobile Number</label>
+      <input type="tel" placeholder="Enter mobile number (+91)">
+
+      <label>Create Password</label>
+      <input type="password" placeholder="Create password">
+
+      <label>Confirm Password</label>
+      <input type="password" placeholder="Re-enter password">
+
+      <label style="display:flex;align-items:center;gap:8px;">
+        <input type="checkbox" style="width:auto;">
+        I confirm that I am a currently enrolled CUAP student.
+      </label>
+
+      <button class="btn" type="button" style="width:100%;"
+        onclick="alert('Registration and OTP verification will be connected soon!')">
+        Verify Mobile & Register
+      </button>
+    </div>
   </div>
 </section>
+
+<script>
+function showPortalTab(tab) {
+  document.getElementById("loginPanel").style.display =
+    tab === "login" ? "block" : "none";
+
+  document.getElementById("registerPanel").style.display =
+    tab === "register" ? "block" : "none";
+}
+</script>
+
 </body>
 </html>
 
