@@ -165,35 +165,45 @@ document.getElementById("bookingForm").addEventListener("submit",function(e){
       </p>
     </div>
 
-    <!-- REGISTRATION FORM -->
-    <div id="registerPanel" style="display:none;">
-      <h3>Create Your Account</h3>
+   <!-- REGISTRATION FORM -->
+<div id="registerPanel" style="display:none;">
+  <h3>Create Your Account</h3>
 
-      <label>Full Name</label>
-      <input type="text" placeholder="Enter your full name">
+  <label>Full Name</label>
+  <input type="text" id="regName" placeholder="Enter your full name">
 
-      <label>CUAP Registration Number</label>
-      <input type="text" placeholder="Enter registration number">
+  <label>CUAP Registration Number</label>
+  <input type="text" id="regId" placeholder="Enter registration number">
 
-      <label>Mobile Number</label>
-      <input type="tel" placeholder="Enter mobile number (+91)">
+  <label>Mobile Number</label>
+  <input type="tel" id="regPhone" placeholder="+91XXXXXXXXXX">
 
-      <label>Create Password</label>
-      <input type="password" placeholder="Create password">
+  <label>Create Password</label>
+  <input type="password" id="regPassword" placeholder="Create password">
 
-      <label>Confirm Password</label>
-      <input type="password" placeholder="Re-enter password">
+  <label>Confirm Password</label>
+  <input type="password" id="regConfirmPassword" placeholder="Re-enter password">
 
-      <label style="display:flex;align-items:center;gap:8px;">
-        <input type="checkbox" style="width:auto;">
-        I confirm that I am a currently enrolled CUAP student.
-      </label>
+  <label style="display:flex;align-items:center;gap:8px;">
+    <input type="checkbox" id="regDeclaration" style="width:auto;">
+    I confirm that I am a currently enrolled CUAP student.
+  </label>
 
-      <button class="btn" type="button" style="width:100%;"
-        onclick="alert('Registration and OTP verification will be connected soon!')">
-        Verify Mobile & Register
-      </button>
-    </div>
+  <div id="recaptcha-container"></div>
+
+  <button class="btn" id="sendOtpBtn" type="button" style="width:100%;margin-top:20px;">
+    Send OTP
+  </button>
+
+  <div id="otpPanel" style="display:none;">
+    <label>Enter OTP</label>
+    <input type="text" id="regOtp" placeholder="Enter 6-digit OTP">
+
+    <button class="btn" id="verifyOtpBtn" type="button" style="width:100%;margin-top:15px;">
+      Verify OTP & Register
+    </button>
+  </div>
+</div>
   </div>
 </section>
 
