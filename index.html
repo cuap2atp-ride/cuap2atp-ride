@@ -1,9 +1,11 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>CUAP2ATP RIDE | Student Shuttle</title>
+
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:Arial,sans-serif;background:#f7faf8;color:#183329}
@@ -15,6 +17,7 @@ nav a{margin-left:22px;text-decoration:none;color:#244437;font-weight:600}
 .hero h1{font-size:clamp(35px,5vw,58px);max-width:700px;line-height:1.12}
 .hero p{font-size:18px;margin:20px 0;line-height:1.6}
 .btn{display:inline-block;background:#f5b544;color:#173d2c;padding:14px 25px;border-radius:8px;text-decoration:none;font-weight:800;border:0;cursor:pointer}
+.btn:disabled{opacity:.6;cursor:not-allowed}
 section{padding:55px 8%}
 .heading{text-align:center;font-size:30px;margin-bottom:30px}
 .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:20px}
@@ -25,12 +28,24 @@ section{padding:55px 8%}
 .booking{max-width:650px;margin:auto;background:white;padding:28px;border-radius:15px;box-shadow:0 4px 20px #00000010}
 label{display:block;margin:15px 0 7px;font-weight:bold}
 input,select{width:100%;padding:13px;border:1px solid #ccd8d0;border-radius:7px;font-size:16px}
-.booking button{width:100%;margin-top:22px}
+.booking button{margin-top:15px}
 .note{font-size:13px;color:#64766b;margin-top:14px;line-height:1.5}
 footer{background:#123d2c;color:white;text-align:center;padding:28px;line-height:1.8}
-@media(max-width:600px){nav a{margin-left:9px;font-size:12px}.hero{padding:55px 7%}}
+.portal-tabs{display:flex;gap:10px;margin-bottom:25px}
+.portal-tabs button{flex:1}
+.dashboard-top{display:flex;justify-content:space-between;align-items:center;gap:15px;flex-wrap:wrap;margin-bottom:25px}
+.dashboard-card{background:#f7faf8;padding:20px;border-radius:10px;margin-top:15px}
+.dashboard-card p{margin-top:10px;line-height:1.6}
+.profile-row{padding:12px 0;border-bottom:1px solid #dce7df}
+.profile-row strong{display:block;color:#137447;margin-bottom:5px}
+@media(max-width:600px){
+nav a{margin-left:9px;font-size:12px}
+.hero{padding:55px 7%}
+.portal-tabs{flex-direction:column}
+}
 </style>
 </head>
+
 <body>
 
 <header>
@@ -52,18 +67,36 @@ footer{background:#123d2c;color:white;text-align:center;padding:28px;line-height
 <section>
   <h2 class="heading">Why CUAP2ATP RIDE?</h2>
   <div class="cards">
-    <div class="card"><h3>Student Focused</h3><p>A shuttle concept designed around CUAP students' daily travel needs.</p></div>
-    <div class="card"><h3>Simple Booking</h3><p>A planned online booking experience with seat selection and confirmation.</p></div>
-    <div class="card"><h3>Convenient Timings</h3><p>Proposed afternoon and evening travel between CUAP and Anantapur.</p></div>
+    <div class="card">
+      <h3>Student Focused</h3>
+      <p>A shuttle concept designed around CUAP students' daily travel needs.</p>
+    </div>
+    <div class="card">
+      <h3>Simple Booking</h3>
+      <p>A planned online booking experience with seat selection and confirmation.</p>
+    </div>
+    <div class="card">
+      <h3>Convenient Timings</h3>
+      <p>Proposed afternoon and evening travel between CUAP and Anantapur.</p>
+    </div>
   </div>
 </section>
 
 <section class="route" id="route">
   <h2 class="heading">Route & Schedule</h2>
   <div class="cards">
-    <div class="card"><h3>CUAP → Anantapur</h3><p>Proposed departure: 4:00 PM</p></div>
-    <div class="card"><h3>Anantapur → CUAP</h3><p>Proposed departure: 7:30 PM</p></div>
-    <div class="card"><h3>Approx. Distance</h3><p>17 km one way (proposed route).</p></div>
+    <div class="card">
+      <h3>CUAP → Anantapur</h3>
+      <p>Proposed departure: 4:00 PM</p>
+    </div>
+    <div class="card">
+      <h3>Anantapur → CUAP</h3>
+      <p>Proposed departure: 7:30 PM</p>
+    </div>
+    <div class="card">
+      <h3>Approx. Distance</h3>
+      <p>17 km one way (proposed route).</p>
+    </div>
   </div>
 </section>
 
@@ -71,29 +104,154 @@ footer{background:#123d2c;color:white;text-align:center;padding:28px;line-height
   <h2 class="heading">Plan Your Journey</h2>
   <div class="booking">
     <form id="bookingForm">
-      <label>Your Name</label>
-      <input type="text" placeholder="Enter your name" required>
+      <label for="bookingName">Your Name</label>
+      <input type="text" id="bookingName" placeholder="Enter your name" required>
 
-      <label>University ID</label>
-      <input type="text" placeholder="Enter your university ID" required>
+      <label for="bookingId">University ID</label>
+      <input type="text" id="bookingId" placeholder="Enter your university ID" required>
 
-      <label>Mobile Number</label>
-      <input type="tel" placeholder="Enter your mobile number" required>
+      <label for="bookingPhone">Mobile Number</label>
+      <input type="tel" id="bookingPhone" placeholder="Enter your mobile number" required>
 
-      <label>Journey</label>
-      <select required>
+      <label for="bookingJourney">Journey</label>
+      <select id="bookingJourney" required>
         <option value="">Select journey</option>
         <option>CUAP to Anantapur</option>
         <option>Anantapur to CUAP</option>
         <option>Round Trip</option>
       </select>
 
-      <label>Travel Date</label>
-      <input type="date" required>
+      <label for="bookingDate">Travel Date</label>
+      <input type="date" id="bookingDate" required>
 
       <button class="btn" type="submit">Booking Coming Soon</button>
-      <p class="note">This is currently a website preview. Online payments, live seat availability and confirmed bookings are not active yet. No booking or payment will be collected here.</p>
+      <p class="note">
+        This is currently a website preview. Online payments, live seat availability and confirmed bookings are not active yet. No booking or payment will be collected here.
+      </p>
     </form>
+  </div>
+</section>
+
+<!-- STUDENT PORTAL -->
+<section id="student-account" style="background:#e9f4ed;padding:50px 20px;">
+  <h2 class="heading">Student Portal</h2>
+
+  <div class="booking">
+
+    <div class="portal-tabs" id="portalTabs">
+      <button class="btn" id="loginTab" type="button"
+        onclick="showPortalTab('login')">Student Login</button>
+
+      <button class="btn" id="registerTab" type="button"
+        onclick="showPortalTab('register')">Create Account</button>
+    </div>
+
+    <!-- LOGIN -->
+    <div id="loginPanel">
+      <h3>Welcome Back!</h3>
+
+      <label for="loginRegId">CUAP Registration Number</label>
+      <input type="text" id="loginRegId" placeholder="Enter registration number">
+
+      <label for="loginPhone">Registered Mobile Number</label>
+      <input type="tel" id="loginPhone" placeholder="+91XXXXXXXXXX">
+
+      <div id="loginRecaptcha-container"></div>
+
+      <button class="btn" id="loginSendOtpBtn" type="button" style="width:100%;">
+        Send Login OTP
+      </button>
+
+      <div id="loginOtpPanel" style="display:none;">
+        <label for="loginOtp">Enter OTP</label>
+        <input type="text" id="loginOtp" inputmode="numeric"
+          maxlength="6" placeholder="Enter 6-digit OTP">
+
+        <button class="btn" id="loginVerifyOtpBtn" type="button" style="width:100%;">
+          Verify OTP & Login
+        </button>
+      </div>
+    </div>
+
+    <!-- REGISTRATION -->
+    <div id="registerPanel" style="display:none;">
+      <h3>Create Your Account</h3>
+
+      <label for="regName">Full Name</label>
+      <input type="text" id="regName" placeholder="Enter your full name">
+
+      <label for="regId">CUAP Registration Number</label>
+      <input type="text" id="regId" placeholder="Enter registration number">
+
+      <label for="regPhone">Mobile Number</label>
+      <input type="tel" id="regPhone" placeholder="+91XXXXXXXXXX">
+
+      <label style="display:flex;align-items:center;gap:8px;">
+        <input type="checkbox" id="regDeclaration" style="width:auto;">
+        I confirm that I am a currently enrolled CUAP student.
+      </label>
+
+      <div id="recaptcha-container"></div>
+
+      <button class="btn" id="sendOtpBtn" type="button" style="width:100%;">
+        Send OTP
+      </button>
+
+      <div id="otpPanel" style="display:none;">
+        <label for="regOtp">Enter OTP</label>
+        <input type="text" id="regOtp" inputmode="numeric"
+          maxlength="6" placeholder="Enter 6-digit OTP">
+
+        <button class="btn" id="verifyOtpBtn" type="button" style="width:100%;">
+          Verify OTP & Register
+        </button>
+      </div>
+    </div>
+
+    <!-- STUDENT DASHBOARD -->
+    <div id="studentDashboard" style="display:none;">
+
+      <div class="dashboard-top">
+        <div>
+          <h2>Student Dashboard</h2>
+          <p style="margin-top:8px;color:#64766b;">Welcome to CUAP2ATP RIDE</p>
+        </div>
+
+        <button class="btn" id="logoutBtn" type="button">Logout</button>
+      </div>
+
+      <div class="dashboard-card">
+        <h3 style="color:#137447;">My Profile</h3>
+
+        <div class="profile-row">
+          <strong>Full Name</strong>
+          <span id="dashName">-</span>
+        </div>
+
+        <div class="profile-row">
+          <strong>CUAP Registration Number</strong>
+          <span id="dashRegId">-</span>
+        </div>
+
+        <div class="profile-row">
+          <strong>Registered Mobile Number</strong>
+          <span id="dashPhone">-</span>
+        </div>
+      </div>
+
+      <div class="dashboard-card">
+        <h3 style="color:#137447;">Bus Booking</h3>
+        <p>Online bus booking is not active yet.</p>
+        <p>You will be able to access the booking facility here after its launch.</p>
+      </div>
+
+      <div class="dashboard-card">
+        <h3 style="color:#137447;">My Bookings</h3>
+        <p id="myBookingsMessage">No booking records are available yet.</p>
+      </div>
+
+    </div>
+
   </div>
 </section>
 
@@ -108,124 +266,7 @@ document.getElementById("bookingForm").addEventListener("submit",function(e){
   e.preventDefault();
   alert("Thank you! Online booking will be available after the platform is launched.");
 });
-</script>
 
-<!-- STUDENT PORTAL -->
-<section id="student-account" style="background:#e9f4ed; padding:50px 20px;">
-  <h2 class="heading">Student Portal</h2>
-
-  <div class="booking">
-    <div style="display:flex; gap:10px; margin-bottom:25px;">
-      <button class="btn" id="loginTab" type="button"
-        onclick="showPortalTab('login')" style="flex:1;">
-        Student Login
-      </button>
-
-      <button class="btn" id="registerTab" type="button"
-        onclick="showPortalTab('register')" style="flex:1;">
-        Create Account
-      </button>
-    </div>
-
-    <!-- LOGIN FORM -->
-    <div id="loginPanel">
-      <h3>Welcome Back!</h3>
-
-      <label for="loginRegId">CUAP Registration Number</label>
-      <input type="text" id="loginRegId" autocomplete="username" placeholder="Enter registration number">
-
-      <label for="loginPhone">Registered Mobile Number</label>
-      <input type="tel" id="loginPhone" autocomplete="tel" placeholder="+91XXXXXXXXXX">
-
-      <label for="loginPassword">Password</label>
-      <input type="password" id="loginPassword" autocomplete="current-password" placeholder="Enter password">
-
-      <button class="btn" id="loginBtn" type="button" style="width:100%;">Login</button>
-
-      <p style="text-align:center;margin-top:18px;">
-        <a href="#" onclick="showForgotPanel();return false;">Forgot Password?</a>
-      </p>
-    </div>
-
-    <!-- FORGOT PASSWORD FORM -->
-    <div id="forgotPanel" style="display:none;">
-      <h3>Reset Your Password</h3>
-
-      <label for="forgotRegId">CUAP Registration Number</label>
-      <input type="text" id="forgotRegId" autocomplete="username" placeholder="Enter registration number">
-
-      <label for="forgotPhone">Registered Mobile Number</label>
-      <input type="tel" id="forgotPhone" autocomplete="tel" placeholder="+91XXXXXXXXXX">
-
-      <div id="forgotRecaptcha-container"></div>
-
-      <button class="btn" id="forgotSendOtpBtn" type="button" style="width:100%;">
-        Send Reset OTP
-      </button>
-
-      <div id="forgotOtpPanel" style="display:none;">
-        <label for="forgotOtp">Enter OTP</label>
-        <input type="text" id="forgotOtp" inputmode="numeric" placeholder="Enter 6-digit OTP">
-
-        <label for="newPassword">New Password</label>
-        <input type="password" id="newPassword" autocomplete="new-password" placeholder="At least 8 characters">
-
-        <label for="confirmNewPassword">Confirm New Password</label>
-        <input type="password" id="confirmNewPassword" autocomplete="new-password" placeholder="Re-enter new password">
-
-        <button class="btn" id="resetPasswordBtn" type="button" style="width:100%;">
-          Verify OTP &amp; Reset Password
-        </button>
-      </div>
-
-      <p style="text-align:center;margin-top:18px;">
-        <a href="#" onclick="showPortalTab('login');return false;">Back to Login</a>
-      </p>
-    </div>
-
-    <!-- REGISTRATION FORM -->
-    <div id="registerPanel" style="display:none;">
-      <h3>Create Your Account</h3>
-
-      <label>Full Name</label>
-      <input type="text" id="regName" placeholder="Enter your full name">
-
-      <label>CUAP Registration Number</label>
-      <input type="text" id="regId" placeholder="Enter registration number">
-
-      <label>Mobile Number</label>
-      <input type="tel" id="regPhone" placeholder="+91XXXXXXXXXX">
-
-      <label>Create Password</label>
-      <input type="password" id="regPassword" placeholder="Create password">
-
-      <label>Confirm Password</label>
-      <input type="password" id="regConfirmPassword" placeholder="Re-enter password">
-
-      <label style="display:flex;align-items:center;gap:8px;">
-        <input type="checkbox" id="regDeclaration" style="width:auto;">
-        I confirm that I am a currently enrolled CUAP student.
-      </label>
-
-      <div id="recaptcha-container"></div>
-
-      <button class="btn" id="sendOtpBtn" type="button" style="width:100%;margin-top:20px;">
-        Send OTP
-      </button>
-
-      <div id="otpPanel" style="display:none;">
-        <label>Enter OTP</label>
-        <input type="text" id="regOtp" placeholder="Enter 6-digit OTP">
-
-        <button class="btn" id="verifyOtpBtn" type="button" style="width:100%;margin-top:15px;">
-          Verify OTP & Register
-        </button>
-      </div>
-    </div>
-  </div>
-</section>
-
-<script>
 function showPortalTab(tab) {
   document.getElementById("loginPanel").style.display =
     tab === "login" ? "block" : "none";
@@ -233,28 +274,27 @@ function showPortalTab(tab) {
   document.getElementById("registerPanel").style.display =
     tab === "register" ? "block" : "none";
 
-  document.getElementById("forgotPanel").style.display = "none";
+  document.getElementById("studentDashboard").style.display = "none";
+  document.getElementById("portalTabs").style.display = "flex";
 }
 
-function showForgotPanel() {
+function showDashboard() {
   document.getElementById("loginPanel").style.display = "none";
   document.getElementById("registerPanel").style.display = "none";
-  document.getElementById("forgotPanel").style.display = "block";
+  document.getElementById("studentDashboard").style.display = "block";
+  document.getElementById("portalTabs").style.display = "none";
 }
 </script>
 
-  <script type="module">
+<script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
 
 import {
   getAuth,
   RecaptchaVerifier,
   signInWithPhoneNumber,
-  EmailAuthProvider,
-  linkWithCredential,
-  signInWithEmailAndPassword,
-  updatePassword,
-  signOut
+  signOut,
+  onAuthStateChanged
 } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
 
 import {
@@ -265,7 +305,6 @@ import {
   serverTimestamp
 } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
 
-// Firebase configuration
 const firebaseConfig = {
   apiKey: "AIzaSyCNZEEbGeToLLZyNmVmPfMcrp8OLJ9FCVo",
   authDomain: "cuap2atp-ride.firebaseapp.com",
@@ -279,59 +318,69 @@ const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const db = getFirestore(app);
 
-let recaptchaVerifier = null;
-let confirmationResult = null;
-let forgotRecaptchaVerifier = null;
-let forgotConfirmationResult = null;
+let registerRecaptcha = null;
+let registerConfirmation = null;
+
+let loginRecaptcha = null;
+let loginConfirmation = null;
 
 function normalizeRegId(value) {
   return value.trim().toLowerCase().replace(/\s+/g, "");
 }
 
-// Internal Firebase identifier.
-// Students never need to enter an email address.
-function makeLoginEmail(regId) {
-  const bytes = new TextEncoder().encode(normalizeRegId(regId));
-
-  const encoded = Array.from(
-    bytes,
-    byte => byte.toString(16).padStart(2, "0")
-  ).join("");
-
-  return `student-${encoded}@cuap2atpride.in`;
-}
-
 function normalizeIndianPhone(value) {
-  const phone = value.trim().startsWith("+91")
-    ? value.trim()
-    : "+91" + value.replace(/\D/g, "");
+  const cleaned = value.trim().replace(/[\s()-]/g, "");
+
+  let phone = cleaned;
+
+  if (/^\d{10}$/.test(cleaned)) {
+    phone = "+91" + cleaned;
+  } else if (/^91\d{10}$/.test(cleaned)) {
+    phone = "+" + cleaned;
+  }
 
   return /^\+91\d{10}$/.test(phone) ? phone : null;
 }
 
-// SEND REGISTRATION OTP
-document.getElementById("sendOtpBtn").addEventListener("click", async () => {
+function clearVerifier(verifier) {
+  if (verifier) {
+    try {
+      verifier.clear();
+    } catch (error) {
+      console.warn("reCAPTCHA cleanup:", error);
+    }
+  }
+}
 
+async function loadDashboard(user, profile) {
+  document.getElementById("dashName").textContent =
+    profile.fullName || "Student";
+
+  document.getElementById("dashRegId").textContent =
+    profile.cuapRegistrationNumber || "-";
+
+  document.getElementById("dashPhone").textContent =
+    profile.phoneNumber || user.phoneNumber || "-";
+
+  showDashboard();
+}
+
+// REGISTRATION: SEND OTP
+document.getElementById("sendOtpBtn").addEventListener("click", async () => {
   const name = document.getElementById("regName").value.trim();
   const regId = document.getElementById("regId").value.trim();
-  const phoneInput = document.getElementById("regPhone").value.trim();
+  const phone = normalizeIndianPhone(
+    document.getElementById("regPhone").value
+  );
   const declaration = document.getElementById("regDeclaration").checked;
 
-  const password = document.getElementById("regPassword").value;
-  const confirmPassword = document.getElementById("regConfirmPassword").value;
-
-  if (password.length < 8) {
-    alert("Password must be at least 8 characters.");
-    return;
-  }
-
-  if (password !== confirmPassword) {
-    alert("Passwords do not match.");
-    return;
-  }
-
-  if (!name || !regId || !phoneInput) {
+  if (!name || !regId || !document.getElementById("regPhone").value.trim()) {
     alert("Please fill all required details.");
+    return;
+  }
+
+  if (!phone) {
+    alert("Enter a valid Indian mobile number.");
     return;
   }
 
@@ -340,61 +389,48 @@ document.getElementById("sendOtpBtn").addEventListener("click", async () => {
     return;
   }
 
-  const phone = normalizeIndianPhone(phoneInput);
-
-  if (!phone) {
-    alert("Enter a valid Indian mobile number.");
-    return;
-  }
-
-  const sendButton = document.getElementById("sendOtpBtn");
-  sendButton.disabled = true;
-  sendButton.textContent = "Sending OTP...";
+  const button = document.getElementById("sendOtpBtn");
+  button.disabled = true;
+  button.textContent = "Sending OTP...";
 
   try {
-    if (recaptchaVerifier) {
-      recaptchaVerifier.clear();
-    }
+    clearVerifier(registerRecaptcha);
 
-    recaptchaVerifier = new RecaptchaVerifier(
+    registerRecaptcha = new RecaptchaVerifier(
       auth,
       "recaptcha-container",
       { size: "normal" }
     );
 
-    confirmationResult = await signInWithPhoneNumber(
+    registerConfirmation = await signInWithPhoneNumber(
       auth,
       phone,
-      recaptchaVerifier
+      registerRecaptcha
     );
 
     document.getElementById("otpPanel").style.display = "block";
-
     alert("OTP sent successfully!");
 
   } catch (error) {
-    console.error("OTP Error:", error);
+    console.error("Registration OTP error:", error);
     alert("OTP could not be sent: " + error.message);
 
-    if (recaptchaVerifier) {
-      recaptchaVerifier.clear();
-      recaptchaVerifier = null;
-    }
+    clearVerifier(registerRecaptcha);
+    registerRecaptcha = null;
 
   } finally {
-    sendButton.disabled = false;
-    sendButton.textContent = "Send OTP";
+    button.disabled = false;
+    button.textContent = "Send OTP";
   }
 });
 
-// VERIFY OTP AND SAVE STUDENT PROFILE
+// REGISTRATION: VERIFY OTP AND SAVE PROFILE
 document.getElementById("verifyOtpBtn").addEventListener("click", async () => {
-
   const otp = document.getElementById("regOtp").value.trim();
   const name = document.getElementById("regName").value.trim();
   const regId = document.getElementById("regId").value.trim();
 
-  if (!confirmationResult) {
+  if (!registerConfirmation) {
     alert("Please request OTP first.");
     return;
   }
@@ -404,113 +440,90 @@ document.getElementById("verifyOtpBtn").addEventListener("click", async () => {
     return;
   }
 
-  const verifyButton = document.getElementById("verifyOtpBtn");
-  verifyButton.disabled = true;
-  verifyButton.textContent = "Verifying...";
+  const button = document.getElementById("verifyOtpBtn");
+  button.disabled = true;
+  button.textContent = "Verifying...";
 
   try {
-    const result = await confirmationResult.confirm(otp);
+    const result = await registerConfirmation.confirm(otp);
     const user = result.user;
 
     const profileRef = doc(db, "studentProfiles", user.uid);
-    const profileSnapshot = await getDoc(profileRef);
+    const snapshot = await getDoc(profileRef);
 
-    const password = document.getElementById("regPassword").value;
-
-    const emailCredential = EmailAuthProvider.credential(
-      makeLoginEmail(regId),
-      password
-    );
-
-    if (profileSnapshot.exists()) {
-
-      // Existing OTP-registered student account
-      const existingProfile = profileSnapshot.data();
+    if (snapshot.exists()) {
+      const existing = snapshot.data();
 
       if (
-        normalizeRegId(existingProfile.cuapRegistrationNumber || "") !== normalizeRegId(regId) ||
-        existingProfile.phoneNumber !== user.phoneNumber
+        normalizeRegId(existing.cuapRegistrationNumber || "") !==
+          normalizeRegId(regId) ||
+        existing.phoneNumber !== user.phoneNumber
       ) {
         throw new Error(
           "This mobile number is already linked to a different student profile."
         );
       }
 
-      const hasPasswordProvider = user.providerData.some(
-        provider => provider.providerId === "password"
-      );
+      await signOut(auth);
 
-      if (hasPasswordProvider) {
-        await updatePassword(user, password);
-      } else {
-        await linkWithCredential(user, emailCredential);
-      }
+      alert("An account with these details already exists. Please use Student Login.");
 
-      alert(
-        "Your existing student account is now ready for Registration Number + Mobile + Password login."
-      );
+      document.getElementById("loginRegId").value = regId;
+      document.getElementById("loginPhone").value = user.phoneNumber || "";
 
-    } else {
-
-      // New student account
-      await linkWithCredential(user, emailCredential);
-
-      await setDoc(profileRef, {
-        uid: user.uid,
-        fullName: name,
-        cuapRegistrationNumber: regId,
-        phoneNumber: user.phoneNumber,
-        studentDeclaration: true,
-        createdAt: serverTimestamp()
-      });
-
-      alert(
-        "Account created successfully! You can now log in using your Registration Number, mobile number and password."
-      );
+      showPortalTab("login");
+      return;
     }
+
+    await setDoc(profileRef, {
+      uid: user.uid,
+      fullName: name,
+      cuapRegistrationNumber: regId,
+      phoneNumber: user.phoneNumber,
+      studentDeclaration: true,
+      createdAt: serverTimestamp()
+    });
 
     const verifiedPhone = user.phoneNumber || "";
 
     await signOut(auth);
 
-    showPortalTab("login");
+    alert("Account created successfully! Please log in using OTP.");
 
     document.getElementById("loginRegId").value = regId;
     document.getElementById("loginPhone").value = verifiedPhone;
 
-    console.log("Student account setup completed. UID:", user.uid);
+    showPortalTab("login");
 
   } catch (error) {
-    console.error("Verification/Save Error:", error);
-    alert("Error: " + error.message);
+    console.error("Registration error:", error);
+
+    if (auth.currentUser) {
+      try {
+        await signOut(auth);
+      } catch (signOutError) {
+        console.error(signOutError);
+      }
+    }
+
+    alert("Registration failed: " + error.message);
 
   } finally {
-    verifyButton.disabled = false;
-    verifyButton.textContent = "Verify OTP & Register";
+    button.disabled = false;
+    button.textContent = "Verify OTP & Register";
+    registerConfirmation = null;
   }
 });
 
-    // STUDENT LOGIN
-// Registration Number + Registered Mobile + Password
-
-document.getElementById("loginBtn").addEventListener("click", async () => {
-
+// LOGIN: SEND OTP
+document.getElementById("loginSendOtpBtn").addEventListener("click", async () => {
   const regId = document.getElementById("loginRegId").value.trim();
-
   const phone = normalizeIndianPhone(
     document.getElementById("loginPhone").value
   );
 
-  const password = document.getElementById("loginPassword").value;
-
-  const button = document.getElementById("loginBtn");
-
-  if (
-    !regId ||
-    !document.getElementById("loginPhone").value.trim() ||
-    !password
-  ) {
-    alert("Enter your Registration Number, mobile number and password.");
+  if (!regId || !document.getElementById("loginPhone").value.trim()) {
+    alert("Enter your Registration Number and mobile number.");
     return;
   }
 
@@ -519,150 +532,51 @@ document.getElementById("loginBtn").addEventListener("click", async () => {
     return;
   }
 
-  button.disabled = true;
-  button.textContent = "Logging in...";
-
-  try {
-    const credential = await signInWithEmailAndPassword(
-      auth,
-      makeLoginEmail(regId),
-      password
-    );
-
-    const profileRef = doc(
-      db,
-      "studentProfiles",
-      credential.user.uid
-    );
-
-    const profileSnapshot = await getDoc(profileRef);
-
-    if (!profileSnapshot.exists()) {
-      throw new Error(
-        "Student profile not found. Contact the project administrator."
-      );
-    }
-
-    const profile = profileSnapshot.data();
-
-    if (
-      normalizeRegId(profile.cuapRegistrationNumber || "") !== normalizeRegId(regId) ||
-      profile.phoneNumber !== phone
-    ) {
-      await signOut(auth);
-
-      throw new Error(
-        "The Registration Number or mobile number does not match this account."
-      );
-    }
-
-    alert(
-      "Login successful! Welcome, " +
-      (profile.fullName || "Student") +
-      "."
-    );
-
-    // Student dashboard/session features will be connected in the next stage.
-
-  } catch (error) {
-    console.error("Login error:", error);
-
-    if (auth.currentUser) {
-      await signOut(auth);
-    }
-
-    alert(
-      "Login failed. Check your details and password, then try again."
-    );
-
-  } finally {
-    button.disabled = false;
-    button.textContent = "Login";
-  }
-});
-
-
-// SEND OTP FOR PASSWORD RECOVERY
-
-document.getElementById("forgotSendOtpBtn").addEventListener("click", async () => {
-
-  const regId = document.getElementById("forgotRegId").value.trim();
-
-  const phone = normalizeIndianPhone(
-    document.getElementById("forgotPhone").value
-  );
-
-  const button = document.getElementById("forgotSendOtpBtn");
-
-  if (!regId || !phone) {
-    alert(
-      "Enter your Registration Number and a valid registered mobile number."
-    );
-    return;
-  }
-
+  const button = document.getElementById("loginSendOtpBtn");
   button.disabled = true;
   button.textContent = "Sending OTP...";
 
   try {
-    if (forgotRecaptchaVerifier) {
-      forgotRecaptchaVerifier.clear();
-    }
+    clearVerifier(loginRecaptcha);
 
-    forgotRecaptchaVerifier = new RecaptchaVerifier(
+    loginRecaptcha = new RecaptchaVerifier(
       auth,
-      "forgotRecaptcha-container",
+      "loginRecaptcha-container",
       { size: "normal" }
     );
 
-    forgotConfirmationResult = await signInWithPhoneNumber(
+    loginConfirmation = await signInWithPhoneNumber(
       auth,
       phone,
-      forgotRecaptchaVerifier
+      loginRecaptcha
     );
 
-    document.getElementById("forgotOtpPanel").style.display = "block";
-
-    alert("Reset OTP sent successfully!");
+    document.getElementById("loginOtpPanel").style.display = "block";
+    alert("Login OTP sent successfully!");
 
   } catch (error) {
-    console.error("Password recovery OTP error:", error);
+    console.error("Login OTP error:", error);
+    alert("Login OTP could not be sent: " + error.message);
 
-    alert("OTP could not be sent. Please try again later.");
-
-    if (forgotRecaptchaVerifier) {
-      forgotRecaptchaVerifier.clear();
-      forgotRecaptchaVerifier = null;
-    }
+    clearVerifier(loginRecaptcha);
+    loginRecaptcha = null;
 
   } finally {
     button.disabled = false;
-    button.textContent = "Send Reset OTP";
+    button.textContent = "Send Login OTP";
   }
 });
 
-
-// VERIFY OTP AND RESET PASSWORD
-
-document.getElementById("resetPasswordBtn").addEventListener("click", async () => {
-
-  const regId = document.getElementById("forgotRegId").value.trim();
-
+// LOGIN: VERIFY OTP AND CHECK STUDENT PROFILE
+document.getElementById("loginVerifyOtpBtn").addEventListener("click", async () => {
+  const regId = document.getElementById("loginRegId").value.trim();
   const phone = normalizeIndianPhone(
-    document.getElementById("forgotPhone").value
+    document.getElementById("loginPhone").value
   );
+  const otp = document.getElementById("loginOtp").value.trim();
 
-  const otp = document.getElementById("forgotOtp").value.trim();
-
-  const newPassword = document.getElementById("newPassword").value;
-
-  const confirmPassword =
-    document.getElementById("confirmNewPassword").value;
-
-  const button = document.getElementById("resetPasswordBtn");
-
-  if (!forgotConfirmationResult) {
-    alert("Please request the reset OTP first.");
+  if (!loginConfirmation) {
+    alert("Please request login OTP first.");
     return;
   }
 
@@ -671,97 +585,111 @@ document.getElementById("resetPasswordBtn").addEventListener("click", async () =
     return;
   }
 
-  if (newPassword.length < 8) {
-    alert("Password must be at least 8 characters.");
-    return;
-  }
-
-  if (newPassword !== confirmPassword) {
-    alert("New passwords do not match.");
-    return;
-  }
-
+  const button = document.getElementById("loginVerifyOtpBtn");
   button.disabled = true;
   button.textContent = "Verifying...";
 
   try {
-    const result = await forgotConfirmationResult.confirm(otp);
+    const result = await loginConfirmation.confirm(otp);
+    const user = result.user;
 
     const profileSnapshot = await getDoc(
-      doc(db, "studentProfiles", result.user.uid)
+      doc(db, "studentProfiles", user.uid)
     );
 
     if (!profileSnapshot.exists()) {
       throw new Error(
-        "No student account is associated with this mobile number."
+        "Student profile not found. Please create your student account first."
       );
     }
 
     const profile = profileSnapshot.data();
 
     if (
-      normalizeRegId(profile.cuapRegistrationNumber || "") !== normalizeRegId(regId) ||
-      profile.phoneNumber !== phone
+      normalizeRegId(profile.cuapRegistrationNumber || "") !==
+        normalizeRegId(regId) ||
+      profile.phoneNumber !== user.phoneNumber ||
+      user.phoneNumber !== phone
     ) {
-      await signOut(auth);
-
       throw new Error(
-        "The Registration Number or mobile number does not match this account."
+        "Registration Number or mobile number does not match this student account."
       );
     }
 
-    const hasPasswordProvider = result.user.providerData.some(
-      provider => provider.providerId === "password"
-    );
-
-    if (hasPasswordProvider) {
-
-      await updatePassword(result.user, newPassword);
-
-    } else {
-
-      const emailCredential = EmailAuthProvider.credential(
-        makeLoginEmail(regId),
-        newPassword
-      );
-
-      await linkWithCredential(result.user, emailCredential);
-    }
-
-    await signOut(auth);
-
-    alert(
-      "Password reset successfully. Please log in with your new password."
-    );
-
-    showPortalTab("login");
-
-    document.getElementById("loginRegId").value = regId;
-    document.getElementById("loginPhone").value = phone;
+    await loadDashboard(user, profile);
 
   } catch (error) {
-    console.error("Password reset error:", error);
+    console.error("Login error:", error);
 
     if (auth.currentUser) {
-      await signOut(auth);
+      try {
+        await signOut(auth);
+      } catch (signOutError) {
+        console.error(signOutError);
+      }
     }
 
-    alert(
-      "Password reset failed: " +
-      (
-        error.code === "auth/weak-password"
-          ? "Choose a stronger password."
-          : error.message
-      )
-    );
+    alert("Login failed: " + error.message);
 
   } finally {
     button.disabled = false;
-    button.textContent = "Verify OTP & Reset Password";
+    button.textContent = "Verify OTP & Login";
+    loginConfirmation = null;
+  }
+});
+
+// LOGOUT
+document.getElementById("logoutBtn").addEventListener("click", async () => {
+  const button = document.getElementById("logoutBtn");
+  button.disabled = true;
+  button.textContent = "Logging out...";
+
+  try {
+    await signOut(auth);
+
+    document.getElementById("studentDashboard").style.display = "none";
+    document.getElementById("portalTabs").style.display = "flex";
+
+    showPortalTab("login");
+
+    document.getElementById("loginOtp").value = "";
+    document.getElementById("loginOtpPanel").style.display = "none";
+
+    document.getElementById("student-account").scrollIntoView({
+      behavior: "smooth",
+      block: "start"
+    });
+
+  } catch (error) {
+    console.error("Logout error:", error);
+    alert("Logout could not be completed. Please try again.");
+
+  } finally {
+    button.disabled = false;
+    button.textContent = "Logout";
+  }
+});
+
+// RESTORE DASHBOARD IF A VALID FIREBASE SESSION EXISTS
+onAuthStateChanged(auth, async (user) => {
+  if (!user) return;
+
+  try {
+    const profileSnapshot = await getDoc(
+      doc(db, "studentProfiles", user.uid)
+    );
+
+    if (profileSnapshot.exists()) {
+      await loadDashboard(user, profileSnapshot.data());
+    } else {
+      await signOut(auth);
+    }
+
+  } catch (error) {
+    console.error("Session restore error:", error);
   }
 });
 
 </script>
-
 </body>
 </html>
