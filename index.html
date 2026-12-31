@@ -198,6 +198,174 @@ function showPortalTab(tab) {
 }
 </script>
 
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
+
+import {
+  getAuth,
+  RecaptchaVerifier,
+  signInWithPhoneNumber
+} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
+
+import {
+  getFirestore,
+  doc,
+  getDoc,
+  setDoc,
+  serverTimestamp
+} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
+
+// Firebase configuration
+const firebaseConfig = {
+  apiKey: "AIzaSyCNZEEbGeToLLZyNmVmPfMcrp8OLJ9FCVo",
+  authDomain: "cuap2atp-ride.firebaseapp.com",
+  projectId: "cuap2atp-ride",
+  storageBucket: "cuap2atp-ride.firebasestorage.app",
+  messagingSenderId: "955927554635",
+  appId: "1:955927554635:web:c539e63463b25cde6efbce"
+};
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+
+let recaptchaVerifier = null;
+let confirmationResult = null;
+
+// SEND OTP
+document.getElementById("sendOtpBtn").addEventListener("click", async () => {
+
+  const name = document.getElementById("regName").value.trim();
+  const regId = document.getElementById("regId").value.trim();
+  const phoneInput = document.getElementById("regPhone").value.trim();
+  const declaration = document.getElementById("regDeclaration").checked;
+const password = document.getElementById("regPassword").value;
+const confirmPassword = document.getElementById("regConfirmPassword").value;
+
+if (password.length < 8) {
+  alert("Password must be at least 8 characters.");
+  return;
+}
+
+if (password !== confirmPassword) {
+  alert("Passwords do not match.");
+  return;
+}
+  if (!name || !regId || !phoneInput) {
+    alert("Please fill all required details.");
+    return;
+  }
+
+  if (!declaration) {
+    alert("Please confirm that you are a CUAP student.");
+    return;
+  }
+
+  const phone = phoneInput.startsWith("+91")
+    ? phoneInput
+    : "+91" + phoneInput.replace(/\D/g, "");
+
+  if (!/^\+91\d{10}$/.test(phone)) {
+    alert("Enter a valid Indian mobile number.");
+    return;
+  }
+
+  const sendButton = document.getElementById("sendOtpBtn");
+  sendButton.disabled = true;
+  sendButton.textContent = "Sending OTP...";
+
+  try {
+    if (recaptchaVerifier) {
+      recaptchaVerifier.clear();
+    }
+
+    recaptchaVerifier = new RecaptchaVerifier(
+      auth,
+      "recaptcha-container",
+      { size: "normal" }
+    );
+
+    confirmationResult = await signInWithPhoneNumber(
+      auth,
+      phone,
+      recaptchaVerifier
+    );
+
+    document.getElementById("otpPanel").style.display = "block";
+    alert("OTP sent successfully!");
+
+  } catch (error) {
+    console.error("OTP Error:", error);
+    alert("OTP could not be sent: " + error.message);
+
+    if (recaptchaVerifier) {
+      recaptchaVerifier.clear();
+      recaptchaVerifier = null;
+    }
+  } finally {
+    sendButton.disabled = false;
+    sendButton.textContent = "Send OTP";
+  }
+});
+
+// VERIFY OTP AND SAVE STUDENT PROFILE
+document.getElementById("verifyOtpBtn").addEventListener("click", async () => {
+
+  const otp = document.getElementById("regOtp").value.trim();
+  const name = document.getElementById("regName").value.trim();
+  const regId = document.getElementById("regId").value.trim();
+
+  if (!confirmationResult) {
+    alert("Please request OTP first.");
+    return;
+  }
+
+  if (!/^\d{6}$/.test(otp)) {
+    alert("Enter a valid 6-digit OTP.");
+    return;
+  }
+
+  const verifyButton = document.getElementById("verifyOtpBtn");
+  verifyButton.disabled = true;
+  verifyButton.textContent = "Verifying...";
+
+  try {
+    const result = await confirmationResult.confirm(otp);
+    const user = result.user;
+
+    const profileRef = doc(db, "studentProfiles", user.uid);
+    const profileSnapshot = await getDoc(profileRef);
+
+    if (profileSnapshot.exists()) {
+      alert("Your student profile already exists!");
+      return;
+    }
+
+    await setDoc(profileRef, {
+      uid: user.uid,
+      fullName: name,
+      cuapRegistrationNumber: regId,
+      phoneNumber: user.phoneNumber,
+      studentDeclaration: true,
+      createdAt: serverTimestamp()
+    });
+
+    alert("Mobile verified and student profile saved successfully!");
+
+    console.log("Student profile saved. UID:", user.uid);
+
+  } catch (error) {
+    console.error("Verification/Save Error:", error);
+    alert("Error: " + error.message);
+
+  } finally {
+    verifyButton.disabled = false;
+    verifyButton.textContent = "Verify OTP & Register";
+  }
+});
+
+</script>
+
 </body>
 </html>
 
