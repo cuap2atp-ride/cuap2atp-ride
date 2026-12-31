@@ -105,80 +105,7 @@ document.getElementById("bookingForm").addEventListener("submit",function(e){
 });
 </script>
 
-<script type="module">
-import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
-import {
-  getAuth,
-  RecaptchaVerifier,
-  signInWithPhoneNumber
-} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
-import { getFirestore } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
-  const firebaseConfig = {
-    apiKey: "AIzaSyCNZEEbGeToLLZyNmVmPfMcrp8OLJ9FCVo",
-    authDomain: "cuap2atp-ride.firebaseapp.com",
-    projectId: "cuap2atp-ride",
-    storageBucket: "cuap2atp-ride.firebasestorage.app",
-    messagingSenderId: "955927554635",
-    appId: "1:955927554635:web:c539e63463b25cde6efbce"
-  };
 
-  const app = initializeApp(firebaseConfig);
-  const auth = getAuth(app);
-  const db = getFirestore(app);
-let confirmationResult;
-
-const sendOtpBtn = document.getElementById("sendOtpBtn");
-
-sendOtpBtn.addEventListener("click", async function () {
-  const phone = document.getElementById("regPhone").value.trim();
-  const password = document.getElementById("regPassword").value;
-  const confirmPassword = document.getElementById("regConfirmPassword").value;
-  const name = document.getElementById("regName").value.trim();
-  const regId = document.getElementById("regId").value.trim();
-  const declaration = document.getElementById("regDeclaration").checked;
-
-  if (!name || !regId || !phone || !password || !confirmPassword) {
-    alert("Please fill in all fields.");
-    return;
-  }
-
-  if (password !== confirmPassword) {
-    alert("Passwords do not match.");
-    return;
-  }
-
-  if (!declaration) {
-    alert("Please confirm that you are a CUAP student.");
-    return;
-  }
-
-  try {
-    if (!window.recaptchaVerifier) {
-      window.recaptchaVerifier = new RecaptchaVerifier(
-        auth,
-        "recaptcha-container",
-        { size: "normal" }
-      );
-    }
-
-    const appVerifier = window.recaptchaVerifier;
-
-    confirmationResult = await signInWithPhoneNumber(
-      auth,
-      phone,
-      appVerifier
-    );
-
-    document.getElementById("otpPanel").style.display = "block";
-    alert("OTP sent successfully!");
-
-  } catch (error) {
-    console.error(error);
-    alert("OTP error: " + error.message);
-  }
-});
-  console.log("CUAP2ATP RIDE Firebase Connected!");
-</script>
 
 <!-- STUDENT PORTAL -->
 <section id="student-account" style="background:#e9f4ed; padding:50px 20px;">
@@ -270,7 +197,132 @@ function showPortalTab(tab) {
     tab === "register" ? "block" : "none";
 }
 </script>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
 
+import {
+  getAuth,
+  RecaptchaVerifier,
+  signInWithPhoneNumber
+} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
+
+import { getFirestore } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
+
+// FIREBASE CONFIGURATION
+const firebaseConfig = {
+  apiKey: "AIzaSyCNZEEbGeToLLZyNmVmPfMcrp8OLJ9FCVo",
+  authDomain: "cuap2atp-ride.firebaseapp.com",
+  projectId: "cuap2atp-ride",
+  storageBucket: "cuap2atp-ride.firebasestorage.app",
+  messagingSenderId: "955927554635",
+  appId: "1:955927554635:web:c539e63463b25cde6efbce"
+};
+
+// INITIALIZE FIREBASE
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+
+let confirmationResult = null;
+let recaptchaVerifier = null;
+
+// SEND OTP BUTTON
+const sendOtpBtn = document.getElementById("sendOtpBtn");
+
+sendOtpBtn.addEventListener("click", async function () {
+
+  const phone = document.getElementById("regPhone").value.trim();
+  const password = document.getElementById("regPassword").value;
+  const confirmPassword = document.getElementById("regConfirmPassword").value;
+  const name = document.getElementById("regName").value.trim();
+  const regId = document.getElementById("regId").value.trim();
+  const declaration = document.getElementById("regDeclaration").checked;
+
+  if (!name || !regId || !phone || !password || !confirmPassword) {
+    alert("Please fill in all fields.");
+    return;
+  }
+
+  if (password !== confirmPassword) {
+    alert("Passwords do not match.");
+    return;
+  }
+
+  if (!declaration) {
+    alert("Please confirm that you are a CUAP student.");
+    return;
+  }
+
+  if (!/^\+91\d{10}$/.test(phone)) {
+    alert("Enter mobile number in +91XXXXXXXXXX format.");
+    return;
+  }
+
+  try {
+    sendOtpBtn.disabled = true;
+
+    if (!recaptchaVerifier) {
+      recaptchaVerifier = new RecaptchaVerifier(
+        auth,
+        "recaptcha-container",
+        { size: "normal" }
+      );
+    }
+
+    await recaptchaVerifier.render();
+
+    confirmationResult = await signInWithPhoneNumber(
+      auth,
+      phone,
+      recaptchaVerifier
+    );
+
+    document.getElementById("otpPanel").style.display = "block";
+    alert("OTP process started successfully!");
+
+  } catch (error) {
+    console.error("OTP Error:", error);
+    alert("OTP Error: " + error.message);
+
+    if (recaptchaVerifier) {
+      await recaptchaVerifier.clear();
+      recaptchaVerifier = null;
+    }
+  } finally {
+    sendOtpBtn.disabled = false;
+  }
+});
+
+// VERIFY OTP BUTTON
+document.getElementById("verifyOtpBtn").addEventListener("click", async function () {
+
+  const otp = document.getElementById("regOtp").value.trim();
+
+  if (!confirmationResult) {
+    alert("Please request OTP first.");
+    return;
+  }
+
+  if (!/^\d{6}$/.test(otp)) {
+    alert("Enter a valid 6-digit OTP.");
+    return;
+  }
+
+  try {
+    const result = await confirmationResult.confirm(otp);
+
+    alert("Mobile number verified successfully!");
+
+    console.log("Verified user UID:", result.user.uid);
+
+  } catch (error) {
+    console.error("Verification Error:", error);
+    alert("OTP verification failed: " + error.message);
+  }
+});
+
+console.log("CUAP2ATP RIDE Firebase Connected!");
+</script>
 </body>
 </html>
 
