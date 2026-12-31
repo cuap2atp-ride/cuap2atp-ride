@@ -106,10 +106,13 @@ document.getElementById("bookingForm").addEventListener("submit",function(e){
 </script>
 
 <script type="module">
-  import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
-  import { getAuth } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
-  import { getFirestore } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
-
+import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
+import {
+  getAuth,
+  RecaptchaVerifier,
+  signInWithPhoneNumber
+} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
+import { getFirestore } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
   const firebaseConfig = {
     apiKey: "AIzaSyCNZEEbGeToLLZyNmVmPfMcrp8OLJ9FCVo",
     authDomain: "cuap2atp-ride.firebaseapp.com",
