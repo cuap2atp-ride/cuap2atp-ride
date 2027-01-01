@@ -38,6 +38,10 @@ footer{background:#123d2c;color:white;text-align:center;padding:28px;line-height
 .dashboard-card p{margin-top:10px;line-height:1.6}
 .profile-row{padding:12px 0;border-bottom:1px solid #dce7df}
 .profile-row strong{display:block;color:#137447;margin-bottom:5px}
+.booking-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.seat-status{margin-top:12px;padding:12px;background:#fff;border-radius:8px;line-height:1.6}
+.booking-record{background:#fff;padding:13px;border-radius:8px;margin-top:10px;border-left:4px solid #137447}
+@media(max-width:600px){.booking-grid{grid-template-columns:1fr}}
 @media(max-width:600px){
 nav a{margin-left:9px;font-size:12px}
 .hero{padding:55px 7%}
@@ -73,7 +77,7 @@ nav a{margin-left:9px;font-size:12px}
     </div>
     <div class="card">
       <h3>Simple Booking</h3>
-      <p>A planned online booking experience with seat selection and confirmation.</p>
+      <p>Students can sign in to check live seat availability and make a booking.</p>
     </div>
     <div class="card">
       <h3>Convenient Timings</h3>
@@ -103,32 +107,12 @@ nav a{margin-left:9px;font-size:12px}
 <section id="booking">
   <h2 class="heading">Plan Your Journey</h2>
   <div class="booking">
-    <form id="bookingForm">
-      <label for="bookingName">Your Name</label>
-      <input type="text" id="bookingName" placeholder="Enter your name" required>
-
-      <label for="bookingId">University ID</label>
-      <input type="text" id="bookingId" placeholder="Enter your university ID" required>
-
-      <label for="bookingPhone">Mobile Number</label>
-      <input type="tel" id="bookingPhone" placeholder="Enter your mobile number" required>
-
-      <label for="bookingJourney">Journey</label>
-      <select id="bookingJourney" required>
-        <option value="">Select journey</option>
-        <option>CUAP to Anantapur</option>
-        <option>Anantapur to CUAP</option>
-        <option>Round Trip</option>
-      </select>
-
-      <label for="bookingDate">Travel Date</label>
-      <input type="date" id="bookingDate" required>
-
-      <button class="btn" type="submit">Booking Coming Soon</button>
-      <p class="note">
-        This is currently a website preview. Online payments, live seat availability and confirmed bookings are not active yet. No booking or payment will be collected here.
-      </p>
-    </form>
+    <h3 style="color:#137447;">Student-only online booking</h3>
+    <p style="margin-top:12px;line-height:1.6;color:#52645b;">
+      Sign in to your CUAP2ATP RIDE student account to check live seat availability and book your seat.
+      No payment is collected on this platform.
+    </p>
+    <a class="btn" href="#student-account" style="margin-top:18px;">Student Login / Register</a>
   </div>
 </section>
 
@@ -241,13 +225,29 @@ nav a{margin-left:9px;font-size:12px}
 
       <div class="dashboard-card">
         <h3 style="color:#137447;">Bus Booking</h3>
-        <p>Online bus booking is not active yet.</p>
-        <p>You will be able to access the booking facility here after its launch.</p>
+        <p>Choose your journey and travel date. Each direction has 25 seats.</p>
+        <label for="rideType">Journey Type</label>
+        <select id="rideType">
+          <option value="ONE_WAY">One Way</option>
+          <option value="ROUND_TRIP">Round Trip (same date)</option>
+        </select>
+        <label for="rideDirection">Direction (for One Way)</label>
+        <select id="rideDirection">
+          <option value="CUAP_TO_ATP">CUAP → Anantapur</option>
+          <option value="ATP_TO_CUAP">Anantapur → CUAP</option>
+        </select>
+        <label for="rideDate">Travel Date</label>
+        <input type="date" id="rideDate">
+        <div id="rideAvailability" class="seat-status">Select a date to check live seat availability.</div>
+        <button class="btn" id="checkSeatsBtn" type="button" style="width:100%;">Check Availability</button>
+        <button class="btn" id="confirmRideBtn" type="button" style="width:100%;">Confirm Booking</button>
+        <p class="note">Booking is free. No payment is collected. Round Trip means one seat in each direction on the same date.</p>
       </div>
 
       <div class="dashboard-card">
         <h3 style="color:#137447;">My Bookings</h3>
-        <p id="myBookingsMessage">No booking records are available yet.</p>
+        <p id="myBookingsMessage">Loading your bookings...</p>
+        <div id="myBookingsList"></div>
       </div>
 
     </div>
@@ -262,11 +262,6 @@ nav a{margin-left:9px;font-size:12px}
 </footer>
 
 <script>
-document.getElementById("bookingForm").addEventListener("submit",function(e){
-  e.preventDefault();
-  alert("Thank you! Online booking will be available after the platform is launched.");
-});
-
 function showPortalTab(tab) {
   document.getElementById("loginPanel").style.display =
     tab === "login" ? "block" : "none";
@@ -301,6 +296,11 @@ import {
   getFirestore,
   doc,
   getDoc,
+  getDocs,
+  collection,
+  query,
+  where,
+  runTransaction,
   setDoc,
   serverTimestamp
 } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
@@ -363,7 +363,247 @@ async function loadDashboard(user, profile) {
     profile.phoneNumber || user.phoneNumber || "-";
 
   showDashboard();
+  await refreshMyBookings(user);
 }
+
+// SELF BOOKING - FIRESTORE TRANSACTION
+const rideDateInput = document.getElementById("rideDate");
+const todayLocal = new Date();
+const todayString = [todayLocal.getFullYear(), String(todayLocal.getMonth()+1).padStart(2,"0"), String(todayLocal.getDate()).padStart(2,"0")].join("-");
+rideDateInput.min = todayString;
+
+function seatDocumentId(date, direction, seatNo) {
+  return `${date}_${direction}_S${String(seatNo).padStart(2,"0")}`;
+}
+
+function selectedDirections() {
+  if (document.getElementById("rideType").value === "ROUND_TRIP") {
+    return ["CUAP_TO_ATP", "ATP_TO_CUAP"];
+  }
+  return [document.getElementById("rideDirection").value];
+}
+
+async function readAvailability(date, direction) {
+  const refs = [];
+  for (let n=1; n<=25; n++) refs.push(doc(db,"tripSeats",seatDocumentId(date,direction,n)));
+  const snaps = [];
+  for (const ref of refs) snaps.push(await getDoc(ref));
+  const occupied = snaps.filter(x=>x.exists()).length;
+  return {occupied, available:25-occupied};
+}
+
+async function showAvailability() {
+  const date = rideDateInput.value;
+  const box = document.getElementById("rideAvailability");
+  if (!date) { box.textContent="Please select a travel date."; return; }
+  box.textContent="Checking live availability...";
+  try {
+    const dirs = selectedDirections();
+    const lines=[];
+    for (const dir of dirs) {
+      const a=await readAvailability(date,dir);
+      lines.push(`${dir === "CUAP_TO_ATP" ? "CUAP → Anantapur" : "Anantapur → CUAP"}: ${a.available}/25 seats available`);
+    }
+    box.textContent=lines.join(" | ");
+  } catch(error) {
+    console.error("Availability error:",error);
+    box.textContent="Availability could not be loaded. Please try again.";
+  }
+}
+
+async function createRideBooking(date, directions, user) {
+  return await runTransaction(db, async (transaction) => {
+    const lockChecks = [];
+    for (const direction of directions) {
+      const lockId = `${date}_${direction}_${user.uid}`;
+      const lockRef = doc(db, "studentRideLocks", lockId);
+      const lockSnap = await transaction.get(lockRef);
+      if (lockSnap.exists()) {
+        throw new Error(`ALREADY_BOOKED:${direction}`);
+      }
+      lockChecks.push({ direction, lockId, lockRef });
+    }
+
+    const selected = [];
+    // All seat reads happen before any writes.
+    for (const direction of directions) {
+      const seatRefs = [];
+      for (let n = 1; n <= 25; n++) {
+        const seatNo = String(n).padStart(2, "0");
+        const bookingId = seatDocumentId(date, direction, n);
+        seatRefs.push({
+          seatNo,
+          bookingId,
+          seatRef: doc(db, "tripSeats", bookingId),
+          direction
+        });
+      }
+
+      let chosen = null;
+      for (const candidate of seatRefs) {
+        const seatSnap = await transaction.get(candidate.seatRef);
+        if (!seatSnap.exists() && chosen === null) chosen = candidate;
+      }
+
+      if (!chosen) throw new Error(`FULL:${direction}`);
+      selected.push(chosen);
+    }
+
+    const now = serverTimestamp();
+    for (const item of selected) {
+      const bookingRef = doc(db, "studentBookings", item.bookingId);
+      const lock = lockChecks.find(x => x.direction === item.direction);
+
+      transaction.set(item.seatRef, {
+        travelDate: date,
+        direction: item.direction,
+        seatNo: item.seatNo,
+        bookingId: item.bookingId,
+        createdAt: now
+      });
+
+      transaction.set(bookingRef, {
+        mainBookerUid: user.uid,
+        travelDate: date,
+        direction: item.direction,
+        seatNo: item.seatNo,
+        bookingId: item.bookingId,
+        createdAt: now
+      });
+
+      transaction.set(lock.lockRef, {
+        uid: user.uid,
+        travelDate: date,
+        direction: item.direction,
+        bookingId: item.bookingId,
+        createdAt: now
+      });
+    }
+
+    return selected.map(x => ({ direction: x.direction, seatNo: x.seatNo }));
+  });
+}
+async function refreshMyBookings(user) {
+  const message=document.getElementById("myBookingsMessage");
+  const list=document.getElementById("myBookingsList");
+  message.textContent="Loading your bookings...";
+  list.replaceChildren();
+  try {
+    const q=query(collection(db,"studentBookings"),where("mainBookerUid","==",user.uid));
+    const result=await getDocs(q);
+    if(result.empty){message.textContent="You do not have any bookings yet.";return;}
+    message.textContent=`Your bookings: ${result.size}`;
+    const rows=result.docs.map(x=>x.data()).sort((a,b)=>a.travelDate.localeCompare(b.travelDate)||a.direction.localeCompare(b.direction));
+    for(const b of rows){
+      const card=document.createElement("div");
+      card.className="booking-record";
+      const dir=b.direction==="CUAP_TO_ATP"?"CUAP → Anantapur":"Anantapur → CUAP";
+      card.textContent=`${b.travelDate} | ${dir} | Seat ${Number(b.seatNo)}`;
+      list.appendChild(card);
+    }
+  } catch(error) {
+    console.error("My bookings error:",error);
+    message.textContent="Your bookings could not be loaded. Please refresh and try again.";
+  }
+}
+
+document.getElementById("checkSeatsBtn").addEventListener("click",showAvailability);
+document.getElementById("rideType").addEventListener("change",()=>{
+  document.getElementById("rideDirection").disabled=document.getElementById("rideType").value==="ROUND_TRIP";
+  if(rideDateInput.value) showAvailability();
+});
+document.getElementById("rideDirection").addEventListener("change",()=>{if(rideDateInput.value)showAvailability();});
+rideDateInput.addEventListener("change",showAvailability);
+
+document.getElementById("confirmRideBtn").addEventListener("click", async () => {
+  const user = auth.currentUser;
+  const date = rideDateInput.value;
+  const button = document.getElementById("confirmRideBtn");
+
+  if (!user) {
+    alert("Please log in first.");
+    return;
+  }
+  if (!date || date < todayString) {
+    alert("Please select today or a future date.");
+    return;
+  }
+
+  const requestedDirections = selectedDirections();
+  button.disabled = true;
+  button.textContent = "Booking...";
+
+  try {
+    let booked;
+
+    try {
+      booked = await createRideBooking(date, requestedDirections, user);
+    } catch (error) {
+      const message = String(error.message || "");
+
+      if (message.startsWith("FULL:") && requestedDirections.length === 2) {
+        const availability = await Promise.all([
+          readAvailability(date, "CUAP_TO_ATP"),
+          readAvailability(date, "ATP_TO_CUAP")
+        ]);
+
+        const availableDirections = [
+          { direction: "CUAP_TO_ATP", result: availability[0] },
+          { direction: "ATP_TO_CUAP", result: availability[1] }
+        ].filter(x => x.result.available > 0);
+
+        if (availableDirections.length === 1) {
+          const onlyDirection = availableDirections[0].direction;
+          const label = onlyDirection === "CUAP_TO_ATP"
+            ? "CUAP → Anantapur"
+            : "Anantapur → CUAP";
+
+          if (confirm(`One direction is full. ${label} has ${availableDirections[0].result.available} seat(s) available. Book it as One Way instead?`)) {
+            booked = await createRideBooking(date, [onlyDirection], user);
+          } else {
+            throw new Error("Round Trip was not booked.");
+          }
+        } else if (availableDirections.length === 0) {
+          throw new Error("BOTH_DIRECTIONS_FULL");
+        } else {
+          throw new Error("AVAILABILITY_CHANGED");
+        }
+      } else {
+        throw error;
+      }
+    }
+
+    alert("Booking confirmed! Seat(s): " + booked.map(x =>
+      `${x.direction === "CUAP_TO_ATP" ? "CUAP → Anantapur" : "Anantapur → CUAP"} #${Number(x.seatNo)}`
+    ).join(", "));
+
+    await showAvailability();
+    await refreshMyBookings(user);
+
+  } catch (error) {
+    console.error("Booking failed:", error);
+    const message = String(error.message || "");
+
+    if (message.startsWith("FULL:")) {
+      alert("Sorry, the selected direction is full. Please choose another date.");
+    } else if (message.startsWith("ALREADY_BOOKED:")) {
+      const direction = message.split(":")[1];
+      const label = direction === "CUAP_TO_ATP" ? "CUAP → Anantapur" : "Anantapur → CUAP";
+      alert(`You already have a booking for ${label} on this date.`);
+    } else if (message === "BOTH_DIRECTIONS_FULL") {
+      alert("Both directions are full for this date. Please choose another date.");
+    } else if (message === "AVAILABILITY_CHANGED") {
+      alert("Seat availability changed while booking. Please check availability and try again.");
+    } else if (message === "Round Trip was not booked.") {
+      alert(message);
+    } else {
+      alert("Booking could not be completed. Please check your internet connection and try again.");
+    }
+  } finally {
+    button.disabled = false;
+    button.textContent = "Confirm Booking";
+  }
+});
 
 // REGISTRATION: SEND OTP
 document.getElementById("sendOtpBtn").addEventListener("click", async () => {
